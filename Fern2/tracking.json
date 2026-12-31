@@ -1,0 +1,263 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "2o7.net",
+        "analytics.google.com",
+        "analytics.pinterest.com",
+        "analytics.reddit.com",
+        "analytics.tiktok.com",
+        "analytics.twitter.com",
+        "api.amplitude.com",
+        "api2.amplitude.com",
+        "app-measurement.com",
+        "bat.bing.com",
+        "beacon.scorecardresearch.com",
+        "beacons.gcp.gvt2.com",
+        "boomtrain.com",
+        "browser-intake-datadoghq.com",
+        "cdn.amplitude.com",
+        "cdn.segment.com",
+        "chartbeat.com",
+        "chartbeat.net",
+        "clarity.ms",
+        "clicktale.net",
+        "collect.tealiumiq.com",
+        "connectid.analytics.yahoo.com",
+        "contentsquare.net",
+        "conviva.com",
+        "countly.ly",
+        "crazyegg.com",
+        "ct.pinterest.com",
+        "dpm.demdex.net",
+        "events.reddit.com",
+        "events.statsigapi.net",
+        "foxmetrics.com",
+        "fullstory.com",
+        "getclicky.com",
+        "google-analytics.com",
+        "heap-api.com",
+        "heapanalytics.com",
+        "hit.ua",
+        "hotjar.com",
+        "hotjar.io",
+        "inspectlet.com",
+        "js.hs-analytics.net",
+        "kissmetrics.com",
+        "kissmetrics.io",
+        "krxd.net",
+        "log.optimizely.com",
+        "logrocket.com",
+        "logrocket.io",
+        "luckyorange.com",
+        "luckyorange.net",
+        "mc.yandex.com",
+        "mc.yandex.ru",
+        "metrics.apple.com",
+        "metrics.brightcove.com",
+        "metrics.icloud.com",
+        "metrics.mozilla.com",
+        "mixpanel.com",
+        "mouseflow.com",
+        "mouseflow.net",
+        "nr-data.net",
+        "omtrdc.net",
+        "pixel.quantserve.com",
+        "plausible.io",
+        "posthog.com",
+        "posthog.net",
+        "px.ads.linkedin.com",
+        "realtime.services.disqus.com",
+        "sb.scorecardresearch.com",
+        "sc-static.net",
+        "segment.io",
+        "sessioncam.com",
+        "simpleanalyticscdn.com",
+        "siteintercept.qualtrics.com",
+        "smartlook.com",
+        "snap.licdn.com",
+        "splitbee.io",
+        "statcounter.com",
+        "stats.g.doubleclick.net",
+        "stats.pusher.com",
+        "stats.wp.com",
+        "telemetry.microsoft.com",
+        "telemetry.mozilla.org",
+        "tr.snapchat.com",
+        "track.hubspot.com",
+        "tracking.prd.mz.internal.unity3d.com",
+        "usefathom.com",
+        "useinsider.com",
+        "webtrendslive.com",
+        "woopra.com",
+        "wootric.com",
+        "yandexmetrica.com"
+      ],
+      "domainType": "thirdParty"
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||www.facebook.com/tr^",
+      "domainType": "thirdParty"
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||connect.facebook.net/*/fbevents.js",
+      "domainType": "thirdParty"
+    }
+  },
+  {
+    "id": 4,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "||www.google.com/pagead/1p-conversion/",
+      "domainType": "thirdParty"
+    }
+  },
+  {
+    "id": 5,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/matomo.php^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 6,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/piwik.php^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 7,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/tracking-pixel.gif^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 8,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/trackingpixel.gif^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 9,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/analytics/collect^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 10,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/_vercel/insights/view^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  },
+  {
+    "id": 11,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "urlFilter": "/cdn-cgi/rum^",
+      "resourceTypes": [
+        "script",
+        "image",
+        "sub_frame",
+        "xmlhttprequest",
+        "media",
+        "ping"
+      ]
+    }
+  }
+]
