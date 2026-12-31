@@ -1,14 +1,23 @@
 # Fern Ad Blocker 2.3.1
 
-[**Download Fern 2.3.1 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.3.1-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
+[**Download Fern 2.3.1 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.3.1-unpacked.zip) · [Installation](#installation) · [Upgrade](#upgrading) · [Changelog](CHANGELOG.md) · [Tests](https://github.com/DrWhite1/Fern-AdBlocker/actions/workflows/test.yml)
 
 Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick individual elements to hide. It runs locally on Vivaldi, Chrome, Brave and Edge using Manifest V3. It requires no build step and makes no automatic filter downloads.
 
 **On by default** — 311 ad domain entries and 123 tracker entries, plus URL patterns and cosmetic filters. **Strict mode** adds 291 entries across seven optional categories.
 
+## Extension preview
+
+<p>
+  <img src="docs/popup.png" width="24%" alt="Fern popup with optional filters and rule test results">
+  <img src="docs/options.png" width="74%" alt="Editor for blocked domains and paused sites with import and export controls">
+</p>
+
+*Chromium test screenshots with Strict mode enabled. The test opens the popup outside a website, so site-specific controls appear disabled.*
+
 ## Installation
 
-1. Download the [extension ZIP](downloads/Fern-2.3.1-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder.
+1. Download the [extension ZIP](downloads/Fern-2.3.1-unpacked.zip) using **Download raw file** or the direct link above. Extract it to a permanent folder.
 2. Open the extensions page for your browser and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder where you can see `manifest.json`. Keep that folder in place.
 4. Refresh open tabs. Open Fern on a website and click **Test rules**. The simulated ad and tracker should be blocked and the control allowed.
@@ -22,11 +31,20 @@ Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick
 | Brave | `brave://extensions` | Shields can block ads before Fern sees them. |
 | Edge | `edge://extensions` | Tracking prevention can also affect the counts. |
 
-**Upgrading** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check your switches once after upgrading from 2.3.0, since clicks in the broken popup could not be saved, and reload open pages when ready. Each browser profile has separate settings. See [CHANGELOG.md](CHANGELOG.md).
+## Upgrading
+
+**Version 2.3.1 fixes the popup getting stuck on “Checking…” and restores the checkbox controls.** Fern now saves filter choices in your browser profile and restores them after extension updates. The per-site hiding switch updates the current page immediately.
+
+1. Back up your domain lists through **Manage domains & export** if the old popup opens.
+2. Extract the new ZIP into your existing extension folder. Replace the files in place so the path to `manifest.json` stays the same.
+3. Click **Reload** on Fern’s card in the extensions manager. Confirm that it shows **2.3.1**, then refresh your open websites.
+4. Reapply any choices you tried to make while the 2.3.0 popup was stuck. Close and reopen Fern to verify the switches.
+
+If the popup still appears stuck, check the installed version and make sure only one copy of Fern is enabled. Site controls need a regular HTTP or HTTPS tab. They are unavailable on browser settings pages.
 
 ## Strict mode
 
-Enable **Strict mode** in the toolbar popup to turn on all seven optional third-party filters, or open **Choose filters** to customize them. The master checkbox changes only these extras. A dash means some are on. Reload open pages after changing settings. Check the switches again after updating Fern.
+Enable **Strict mode** in the toolbar popup to turn on all seven optional third-party filters, or open **Choose filters** to customize them. The master checkbox changes only these extras. A dash means some are on. Reload open pages after changing settings.
 
 | Optional filter | Possible side effect |
 |---|---|
@@ -39,13 +57,6 @@ Enable **Strict mode** in the toolbar popup to turn on all seven optional third-
 | Affiliate networks | Shopping and referral widgets may stop working. |
 
 Direct navigation is excluded from these seven lists. Turn off individual filters as needed. **Test rules** simulates one request per category and a control locally. A public benchmark measures all active protection together, including browser, DNS and other extensions.
-
-## Extension preview
-
-<p>
-  <img src="docs/popup.png" width="24%" alt="Fern popup with optional filters and rule test results">
-  <img src="docs/options.png" width="74%" alt="Editor for blocked domains and paused sites with import and export controls">
-</p>
 
 ## Everyday use
 
@@ -63,6 +74,8 @@ Direct navigation is excluded from these seven lists. Turn off individual filter
 
 ## Test results
 
+The [automated checks](.github/workflows/test.yml) cover the extension itself. The following benchmark predates 2.3.1 and measures the entire browser setup.
+
 Two [Super Adblock Test](https://superadblocktest.com/) runs on 31 December 2026 used the same 482 host checks.
 
 | Result | Earlier run | Follow-up |
@@ -75,7 +88,7 @@ Two [Super Adblock Test](https://superadblocktest.com/) runs on 31 December 2026
 | Device telemetry | 39/69 | 51/69 |
 | Video ads | 13/17 | 13/17 |
 
-The follow-up blocked 52 additional hosts. All previously blocked hosts stayed blocked. These scores reflect the complete browser and network setup. The reports cannot isolate Fern’s contribution or confirm which optional settings were active. The 26 hosts in the optional text file remained reachable in the follow-up.
+The follow-up blocked 52 additional hosts. All previously blocked hosts stayed blocked. The reports cannot isolate Fern’s contribution or confirm which optional settings were active. The 26 hosts in the optional text file remained reachable in the follow-up.
 
 ## Coverage and limitations
 
@@ -84,6 +97,10 @@ The starter lists are hand-maintained selections of common advertising, bidding 
 Expect misses on first-party promotions, in-stream video, YouTube ads and sites using anti-adblock measures. Fern does not implement full EasyList syntax or scriptlets. The picker cannot target individual elements inside embedded frames or closed shadow trees. Site redesigns can make selections inaccurate. Browser-protected pages may restrict extensions. If content disappears, undo a pick, turn off per-site hiding, or pause Fern and reload.
 
 ## Updating bundled lists manually
+
+<details>
+<summary>Build and review a candidate list</summary>
+
 
 Start from a reviewed local domain or hosts extract, for example a subset of [StevenBlack hosts](https://github.com/StevenBlack/hosts). Check the upstream terms and retain any required notices before redistributing data. The bundled lists do not update over the network.
 
@@ -96,9 +113,11 @@ git diff --no-index Fern2/ads.json candidate.json
 
 The builder merges and deduplicates domains into the first rule, retains URL patterns and rejects lists containing exception lines. Review skipped lines, false positives and broad parent domains. After a successful review, replace Fern2/ads.json with the candidate. Use `tracking` and Fern2/tracking.json for analytics. Remove stale entries manually. Run tests and reload the extension to check browser limits. Dynamic IDs 1 and 2 hold exceptions and custom blocks. Ads start at 100, tracking at 1000 and the optional filters at 2000 through 8000 in increments of 1000.
 
+</details>
+
 ## Privacy and permissions
 
-Fern uses declarativeNetRequest for filtering, activeTab for the toolbar and recent matches, and storage for local per-host picker selectors and cosmetic preferences. Content scripts run on HTTP and HTTPS pages to apply cosmetic hiding and support picking. The extension stores selected hostnames, selectors and domain settings in the browser profile. It keeps no separate browsing log. Treat exported lists as private.
+Fern uses declarativeNetRequest for filtering, activeTab for the toolbar and recent matches, and storage for local per-host picker selectors and cosmetic preferences. Content scripts run on HTTP and HTTPS pages to apply cosmetic hiding and support picking. The browser profile holds your filter choices, selected hostnames, selectors, domain lists and local activity counts. It keeps no separate browsing log. Treat exported lists as private.
 
 ## Development and verification
 
@@ -116,7 +135,7 @@ npx playwright install --with-deps chromium
 node tests/browser.cjs
 ```
 
-[GitHub Actions](.github/workflows/test.yml) runs both suites on pull requests and pushes to main. The browser test exercises Chromium's rule matcher, saves and exports domains, checks the popup and hides a fixture ad. Successful runs retain PNGs in the **fern-screens** artifact for seven days.
+[GitHub Actions](.github/workflows/test.yml) runs both suites on pull requests and pushes to main. The browser test exercises Chromium's rule matcher, saves and exports domains, reopens the popup to verify filter choices, toggles ad hiding on a test page and uses the element picker. Successful runs retain PNGs in the **fern-screens** artifact for seven days.
 
 When preparing a new version, rebuild the installation ZIP from the contents of Fern2 and include LICENSE at the archive root. Verify that manifest.json is at the top level. Before release, check the toolbar in each target browser. Type into a form, pause Fern and verify the input survives until you choose to reload. Resume and reload. Pick a harmless element on a test page, revisit the page, then undo the selection. Check that domain exports round-trip and compare site behavior with other blockers accounted for.
 
