@@ -1,6 +1,6 @@
-# Fern Ad Blocker 2.3
+# Fern Ad Blocker 2.3.1
 
-[**Download Fern 2.3 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.3-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
+[**Download Fern 2.3.1 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.3.1-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
 
 Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick individual elements to hide. It runs locally on Vivaldi, Chrome, Brave and Edge using Manifest V3. It requires no build step and makes no automatic filter downloads.
 
@@ -8,7 +8,7 @@ Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick
 
 ## Installation
 
-1. Download the [extension ZIP](downloads/Fern-2.3-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder. (Rebuild the ZIP from the current `Fern2` folder for the latest 2.3 changes.)
+1. Download the [extension ZIP](downloads/Fern-2.3.1-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder.
 2. Open the extensions page for your browser and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder where you can see `manifest.json`. Keep that folder in place.
 4. Refresh open tabs. Open Fern on a website and click **Test rules**. The simulated ad and tracker should be blocked and the control allowed.
@@ -22,7 +22,7 @@ Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick
 | Brave | `brave://extensions` | Shields can block ads before Fern sees them. |
 | Edge | `edge://extensions` | Tracking prevention can also affect the counts. |
 
-**Upgrading** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check the switches (including the new per-site hide toggle) and reload open pages when ready. Each browser profile has separate settings. See [CHANGELOG.md](CHANGELOG.md).
+**Upgrading** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check your switches once after upgrading from 2.3.0, since clicks in the broken popup could not be saved, and reload open pages when ready. Each browser profile has separate settings. See [CHANGELOG.md](CHANGELOG.md).
 
 ## Strict mode
 
@@ -50,12 +50,12 @@ Direct navigation is excluded from these seven lists. Turn off individual filter
 ## Everyday use
 
 - **Pause on this site** saves a hostname exception including its subdomains. Reload when ready to apply it fully. Save any form work first. Resuming removes all exceptions covering the hostname, which may affect sibling sites under a parent exception.
-- **Hide ad spaces on this site** lets you turn off automatic cosmetic hiding for the current hostname while keeping network blocking. Useful when a site breaks from the common selectors.
+- **Hide ad spaces on this site** lets you turn off automatic cosmetic hiding for the current hostname while keeping network blocking. It is available on regular web pages when ad blocking is on and the site is active.
 - **Pick element** highlights a target. Click to hide matching elements across the hostname or press Escape to cancel. **Undo hide** removes the newest selection. A selection can persist even when automatic ad hiding is off. Pausing the site suspends both after reload.
 - **Manage domains & export** opens a full editor. Enter one hostname per line. International names are stored as ASCII Punycode. A blocked domain includes its subdomains and applies to embedded requests even when the global switches are off. Direct top-level visits remain allowed. Site exceptions take priority. The page warns on very broad domains and shows a short change summary on save.
 - **Import** merges up to 5 MB of text into blocked domains. Plain domains, common hosts entries and simple `||domain^` lines are supported. Advanced rules and exceptions are skipped, so avoid lists that depend on exceptions. Check the skipped count before saving. A failed save keeps the previous browser rules.
 - **Export** downloads each editor's current contents, including unsaved edits, as normalized plain text. Restore paused sites by pasting the saved text into **Pause Fern on**. These exports exclude element picks and switches.
-- **Activity** shows recent blocking rule matches for the current tab over five minutes when available. It excludes site exceptions and cosmetic hiding. It can span reloads. The badge uses the browser's own action count, so totals can differ. A simple local total is also recorded.
+- **Activity** shows recent blocking rule matches for the current tab over five minutes when available. It excludes site exceptions and cosmetic hiding. It can span reloads. The badge uses the browser's own action count, so totals can differ. The local total counts matches observed when you open Fern. It uses recent tab IDs and timestamps to avoid counting the same matches on each open.
 
 ### Optional domain list
 
