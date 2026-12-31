@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.3.1 — 2026-12-31
+
+- Fixed a popup syntax error that prevented site detection and checkbox handlers from starting.
+- Saved filter choices locally and restored them after extension updates.
+- Applied the per-site cosmetic switch to the current page and restored the element picker.
+- Kept rule checks and tab initialization responsive when browser APIs are slow.
+
 ## 2.3.0 — 2026-12-31
 
 - Content scripts now run at `document_start`. Cosmetic CSS is injected as early as possible to reduce ad flash.

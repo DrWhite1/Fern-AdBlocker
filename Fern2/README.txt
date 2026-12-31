@@ -1,4 +1,4 @@
-Fern Ad Blocker 2.2 • Desktop Vivaldi, Google Chrome, Brave and Microsoft Edge
+Fern Ad Blocker 2.3.1 • Desktop Vivaldi, Google Chrome, Brave and Microsoft Edge
 
 Open your browser's extensions manager, enable Developer mode and choose
 Load unpacked. Select this folder containing manifest.json. Keep it in place.

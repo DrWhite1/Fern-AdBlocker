@@ -41,7 +41,7 @@ function selectorFor(el) {
     el=el.parentElement;
     depth++;
   }
-  return parts.length ? 'body > '+parts.join(' > ') : '';
+  return parts.length ? (el===document.body?'body > ':'')+parts.join(' > ') : '';
 }
 function pick() {
   stopPicker?.();
@@ -78,7 +78,7 @@ function pick() {
     if(!el) return;
     try{
       const selector=selectorFor(el);
-      if(!selector || selector.length>2048 || document.querySelectorAll(selector).length!==1)
+      if(!selector || selector.length>2048 || document.querySelectorAll(selector).length!==1 || document.querySelector(selector)!==el)
         throw Error('Choose a smaller element');
       const saved=(await chrome.storage.local.get(key))[key]||[];
       const next=[...new Set([...saved,selector])];

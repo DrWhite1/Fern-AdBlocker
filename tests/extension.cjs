@@ -16,8 +16,10 @@ for(const file of ['popup.html','options.html']) for(const [,id] of fs.readFileS
 global.window={addEventListener(){},close(){}};
 global.document={body:{},getElementById:id=>elements[id]};
 let listener,reloads=0;
-const local={};global.chrome={storage:{local:{get:async()=>local,set:async obj=>Object.assign(local,obj),remove:async k=>delete local[k]}},runtime:{onInstalled:{addListener(){}},onMessage:{addListener(fn){listener=fn}}},tabs:{get:async()=>({url:'https://news.example.com'}),query:async()=>[{id:7,url:'https://news.example.com'}],reload:async id=>{assert.equal(id,7);reloads++}},declarativeNetRequest:{
-getMatchedRules:async()=>({rulesMatchedInfo:[1,100,1000,2].map(ruleId=>({rule:{ruleId}}))}),getEnabledRulesets:async()=>[...sets],getDynamicRules:async()=>rules,
+const local={};global.chrome={storage:{local:{get:async()=>local,set:async obj=>Object.assign(local,obj),remove:async k=>delete local[k]}},runtime:{getManifest:()=>m,getURL:p=>'chrome-extension://fern/'+p,
+ sendMessage:msg=>new Promise(resolve=>listener(msg,{url:'chrome-extension://fern/popup.html'},resolve)),
+ onInstalled:{addListener(){}},onMessage:{addListener(fn){listener=fn}}},tabs:{get:async()=>({url:'https://news.example.com'}),query:async()=>[{id:7,url:'https://news.example.com'}],reload:async id=>{assert.equal(id,7);reloads++}},declarativeNetRequest:{
+getMatchedRules:async()=>({rulesMatchedInfo:[1,100,1000,2].map(ruleId=>({rule:{ruleId},timeStamp:Date.now()}))}),getEnabledRulesets:async()=>[...sets],getDynamicRules:async()=>rules,
 updateEnabledRulesets:async opt=>{
   opt.disableRulesetIds?.forEach(id=>sets.delete(id));
   opt.enableRulesetIds?.forEach(id=>sets.add(id));
@@ -31,6 +33,15 @@ setImmediate(async()=>{
  const {pause,allowed,custom,save,ads,status}=elements;
  assert.match(elements.count.textContent,/^3 block matches/);
  assert.equal(await hide('news.example.com'),true);
+ assert.equal(elements.host.textContent,'news.example.com');
+ assert.equal(elements.cosmetic.checked,true);
+ elements.cosmetic.checked=false;
+ await elements.cosmetic.onchange();
+ assert.equal(await hide('news.example.com'),false);
+ assert.equal(await hide('other.example.com'),true);
+ elements.cosmetic.checked=true;
+ await elements.cosmetic.onchange();
+ assert.equal(await hide('news.example.com'),true);
  assert.deepEqual([...sets],['ads','tracking']);
  elements.strict.checked=true;
  await elements.strict.onchange();
@@ -39,6 +50,13 @@ setImmediate(async()=>{
  await elements.chat.onchange();
  assert.equal(elements.strict.indeterminate,true);
  assert.equal(sets.has('chat'),false);
+ assert.equal(local.filterChoices.chat,false);
+ sets.clear();
+ delete require.cache[require.resolve(process.cwd()+'/worker.js')];
+ require(process.cwd()+'/worker.js');
+ const restored=await chrome.runtime.sendMessage({type:'filters'});
+ assert.equal(restored.sets.length,8);
+ assert(!sets.has('chat'));
  elements.strict.checked=false;
  await elements.strict.onchange();
  assert.deepEqual([...sets],['ads','tracking']);
@@ -78,6 +96,8 @@ setImmediate(async()=>{
  assert.equal(rules.find(r=>r.id===2).condition.requestDomains.length,3);
  local['hidden:news.example.com']=['#ad'];
  await elements.undo.onclick();
- assert.equal(Object.keys(local).length,0);
+ assert.equal(local['hidden:news.example.com'],undefined);
+ assert.equal(local.stats.total,3);
+ assert.equal(elements.cosmetic.disabled,true);
  console.log('Extension tests passed');
 });

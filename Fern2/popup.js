@@ -3,13 +3,26 @@ const dnr = chrome.declarativeNetRequest;
 const extras=['consent','experiments','email','chat','social','telemetry','affiliate'];
 const categories=['ads','tracking',...extras];
 let host='', tabId, exceptions=[];
+async function bounded(promise, message){
+  let timer;
+  try {
+    return await Promise.race([promise,new Promise((_,reject)=>{
+      timer=setTimeout(()=>reject(Error(message)),5000);
+    })]);
+  } finally {clearTimeout(timer)}
+}
+async function filters(ids,enabled){
+  const result=await chrome.runtime.sendMessage({type:'filters',ids,enabled});
+  if(!result?.sets) throw Error(result?.error||'Reload Fern in the extensions manager and try again.');
+  return result.sets;
+}
 function pauseDomain(){
   return exceptions.filter(d=>host===d || host.endsWith('.'+d)).sort((a,b)=>a.length-b.length)[0];
 }
 async function refresh(){
   try {
     const [sets,rules,store]=await Promise.all([
-      dnr.getEnabledRulesets(),
+      filters(),
       dnr.getDynamicRules({ruleIds:[1]}),
       host ? chrome.storage.local.get('noCosmetic:'+host) : Promise.resolve({})
     ]);
@@ -25,7 +38,7 @@ async function refresh(){
     const saved=host ? (await chrome.storage.local.get('hidden:'+host))['hidden:'+host] || [] : [];
     if($('cosmetic')){
       $('cosmetic').checked=!!(host && !store['noCosmetic:'+host] && sets.includes('ads') && !pauseDomain());
-      $('cosmetic').disabled=!host || !!pauseDomain();
+      $('cosmetic').disabled=!host || !!pauseDomain() || !sets.includes('ads');
     }
     if($('pick')) $('pick').disabled=!host || !!pauseDomain();
     if($('undo')){
@@ -42,53 +55,59 @@ async function refresh(){
   }
 }
 async function run(fn){
-  if(document.body) document.body.inert=true;
+  document.body.inert=true;
   if($('status')) $('status').textContent='';
   try{await fn()}
   catch(e){if($('status')) $('status').textContent=e.message||String(e)}
   finally{
-    try{await refresh()}catch{}
+    if($('host')) $('host').textContent=host||'Site unavailable';
+    if($('pause')) $('pause').textContent='Site controls unavailable';
+    try{await bounded(refresh(),'Settings timed out. Reload Fern and try again.')}
+    catch(e){$('status').textContent=e.message}
     if(document.body) document.body.inert=false;
   }
 }
-// Robust init: always try to detect the tab, but never leave the UI stuck.
-(async()=>{
+// Site detection and optional statistics must not hold up the controls.
+async function showActivity(){
   try {
-    const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
-    if(tab && /^https?:\/\//.test(tab.url||'')){
-      host=new URL(tab.url).hostname;
-      tabId=tab.id;
-      try {
-        const {rulesMatchedInfo}=await dnr.getMatchedRules({tabId,minTimeStamp:Date.now()-300000});
-        const hits=(rulesMatchedInfo||[]).filter(m=>m.rule?.ruleId!==1).length;
-        if($('count')) $('count').textContent=hits+' block matches on this tab · last 5 min';
-        const stats=await chrome.storage.local.get('stats');
-        const total=(stats.stats?.total||0)+hits;
-        await chrome.storage.local.set({stats:{total,updated:Date.now()}});
-      } catch {
-        if($('count')) $('count').textContent='See toolbar badge for activity';
-      }
+    const {rulesMatchedInfo}=await dnr.getMatchedRules({tabId,minTimeStamp:Date.now()-300000});
+    const matches=rulesMatchedInfo.filter(m=>m.rule?.ruleId!==1);
+    $('count').textContent=matches.length+' block matches on this tab · last 5 min';
+    const {stats={}}=await chrome.storage.local.get('stats');
+    const now=Date.now();
+    const seen=Object.fromEntries(Object.entries(stats.seen||{}).filter(([,t])=>t>=now-300000));
+    const fresh=matches.filter(m=>m.timeStamp>(seen[tabId]||0));
+    if(fresh.length){
+      seen[tabId]=fresh.reduce((t,m)=>Math.max(t,m.timeStamp),0);
+      await chrome.storage.local.set({stats:{total:(stats.total||0)+fresh.length,updated:now,seen}});
     }
-  } catch(e) {
-    if($('status')) $('status').textContent='Tab info unavailable: '+(e.message||e);
+  } catch { $('count').textContent='See toolbar badge for activity'; }
+}
+run(async()=>{
+  const [tab]=await bounded(chrome.tabs.query({active:true,currentWindow:true}),'Tab lookup timed out. Reopen Fern.');
+  if(/^https?:\/\//.test(tab?.url)){
+    host=new URL(tab.url).hostname;
+    tabId=tab.id;
+    void showActivity();
   }
-  await refresh();
-})();
+});
 for(const id of [...categories,'strict']){
   const el=$(id);
   if(!el) continue;
   el.onchange=()=>run(async()=>{
     const ids=id==='strict'?extras:[id];
-    await dnr.updateEnabledRulesets({[el.checked?'enableRulesetIds':'disableRulesetIds']:ids});
+    await bounded(filters(ids,el.checked),'Save timed out. Reopen Fern to check your settings.');
     if($('status')) $('status').textContent='Saved. Reload open pages to apply.';
   });
 }
 if($('cosmetic')) $('cosmetic').onchange=()=>run(async()=>{
   if(!host) return;
   if($('cosmetic').checked) await chrome.storage.local.remove('noCosmetic:'+host);
-  else await chrome.storage.local.set({'noCosmetic:'+host:true});
-  try{await chrome.tabs.sendMessage(tabId,{type:'update'},{frameId:0})}catch{}
-  if($('status')) $('status').textContent='Saved for this site. Reload to apply fully.';
+  else await chrome.storage.local.set({['noCosmetic:'+host]:true});
+  try{
+    await chrome.tabs.sendMessage(tabId,{type:'cosmeticChanged'},{frameId:0});
+    $('status').textContent='Saved for this site.';
+  }catch{ $('status').textContent='Saved. Reload this tab to apply.'; }
 });
 if($('pause')) $('pause').onclick=()=>run(async()=>{
   const parent=pauseDomain();
@@ -99,15 +118,15 @@ if($('pause')) $('pause').onclick=()=>run(async()=>{
 });
 if($('check')) $('check').onclick=()=>run(async()=>{
   if(!dnr.testMatchOutcome) throw Error('Rule checks require an unpacked installation in a supported browser.');
-  const results=[];
+  $('status').textContent='Testing rules…';
   const probes=[['ads','doubleclick.net'],['tracking','google-analytics.com'],['control','static.example.org'],
     ['consent','cdn.cookielaw.org'],['experiments','cdn.optimizely.com'],['email','mailtrack.io'],
     ['chat','widget.intercom.io'],['social','connect.facebook.net'],['telemetry','vortex.data.microsoft.com'],
     ['affiliate','www.awin1.com']];
-  for(const [id,domain] of probes){
+  const results=await bounded(Promise.all(probes.map(async ([id,domain])=>{
     const {matchedRules}=await dnr.testMatchOutcome({url:'https://'+domain+'/sample.js',initiator:'https://news.example.com',type:'script'});
-    results.push(id+' '+(matchedRules.length?'blocked':'allowed'));
-  }
+    return id+' '+(matchedRules.length?'blocked':'allowed');
+  })), 'Rule test timed out. Reopen Fern and try again.');
   if($('status')) $('status').textContent='Simulated requests • '+results.join(' · ');
 });
 if($('pick')) $('pick').onclick=()=>run(async()=>{

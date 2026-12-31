@@ -3,7 +3,7 @@ style.setAttribute('data-fern', 'ads');
 if (document.documentElement) document.documentElement.append(style);
 else document.addEventListener('DOMContentLoaded', () => document.documentElement.append(style), {once:true});
 
-const CSS = `
+const adSelectors = `
   ins.adsbygoogle, [id^="div-gpt-ad-"], [id^="google_ads_iframe_"],
   [data-ad-slot], [data-ad-client^="ca-pub-"], .ad-slot, .ad-banner,
   .ad-container, .advertisement, .adsbygoogle, .ad-wrapper, .ad-unit,
@@ -24,7 +24,18 @@ const CSS = `
   .OUTBRAIN, [id^="taboola-"] {display:none!important}
 `;
 
-const pageSettings = chrome.runtime.sendMessage({type:'pageSettings'}).catch(()=>null);
-pageSettings.then(settings => {
-  style.textContent = settings?.hideAds ? CSS : '';
-}).catch(()=>{});
+function readSettings(){
+  return chrome.runtime.sendMessage({type:'pageSettings'}).catch(()=>null);
+}
+let pageSettings=readSettings();
+async function applyCosmetics(request){
+  const settings=await request;
+  if(request===pageSettings) style.textContent=settings?.hideAds ? adSelectors : '';
+}
+applyCosmetics(pageSettings);
+chrome.runtime.onMessage.addListener((message,sender,reply)=>{
+  if(message?.type!=='cosmeticChanged') return;
+  pageSettings=readSettings();
+  applyCosmetics(pageSettings).then(()=>reply(true));
+  return true;
+});
