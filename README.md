@@ -2,9 +2,12 @@
 
 Fern 2.1 filters browser requests and hides ad spaces on desktop Vivaldi, Google Chrome, Brave and Microsoft Edge. It uses Manifest V3 and runs locally. No build step, telemetry or automatic list downloads.
 
-![Illustration of the Fern popup and domain editor with example settings](docs/controls.svg)
+<p>
+  <img src="docs/popup.png" width="29%" alt="Fern popup showing the simulated rule test results">
+  <img src="docs/options.png" width="69%" alt="Domain editor showing sample blocked and paused domains">
+</p>
 
-*Illustration with sample data. The Chromium test also captures the live extension pages.*
+*Chromium screenshots from the test run. The popup was opened as a standalone page, so its site controls are disabled.*
 
 ## Install or upgrade
 

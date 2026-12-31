@@ -35,7 +35,7 @@ for(const id of ['allowed','custom']){
     link.download='fern-'+id+'.txt';
     link.click();
     setTimeout(()=>URL.revokeObjectURL(link.href),30000);
-    status('Export prepared with '+values.length+' domains.');
+    status('Export prepared with '+values.length+(values.length===1?' domain.':' domains.'));
   });
 }
 $('save').onclick=()=>run(async()=>{
