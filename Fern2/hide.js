@@ -1,5 +1,6 @@
-chrome.runtime.sendMessage('hide').then(enabled=>{
-  if (!enabled) return;
+const pageSettings=chrome.runtime.sendMessage({type:'pageSettings'}).catch(()=>null);
+pageSettings.then(settings=>{
+  if (!settings?.hideAds) return;
   const style = document.createElement('style');
   style.textContent = `
     ins.adsbygoogle, [id^="div-gpt-ad-"], [id^="google_ads_iframe_"],
@@ -13,8 +14,12 @@ chrome.runtime.sendMessage('hide').then(enabled=>{
     [data-ad-unit], [data-ad-unit-id], [data-advertisement], [id^="ad-slot-"],
     .ad-box, .advertisement-container, .ads-container, .ad-slot-container,
     .ad-placement, .ad-leaderboard-container, .ad-break, .ad-rectangle,
+    .ad-container-wrapper, .ad-slot-wrapper, .advertisement-wrapper,
+    .ad-mpu, .ad-skyscraper, .banner-ad-container, .sticky-ad-container,
+    [data-ad-placement], [data-ad-slot-id], [data-google-query-id],
+    [id^="gpt-ad-"], [id^="ad_unit_"], [id^="ad-placement-"],
+    [aria-label="Advertisements" i], iframe[title="Advertisement" i],
     .OUTBRAIN, [id^="taboola-"] {display:none!important}
   `;
-  if (document.documentElement) document.documentElement.append(style);
-  else document.addEventListener('DOMContentLoaded',()=>document.documentElement.append(style),{once:true});
+  document.documentElement.append(style);
 }).catch(()=>{});

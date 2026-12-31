@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Fern Ad Blocker",
   "description": "Block common ad networks and trackers, hide ad spaces and manage site exceptions locally.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "permissions": [
     "declarativeNetRequest",
     "activeTab",
@@ -31,7 +31,7 @@
         "hide.js",
         "picker.js"
       ],
-      "run_at": "document_start"
+      "run_at": "document_end"
     }
   ],
   "declarative_net_request": {
@@ -47,5 +47,6 @@
         "path": "tracking.json"
       }
     ]
-  }
+  },
+  "options_page": "options.html"
 }

@@ -1,0 +1,15 @@
+:root{color-scheme:light dark;--mint:#cbfa94;--ink:#123d33}
+body{margin:0;font:15px/1.5 system-ui;color:light-dark(var(--ink),#e3f4ea);background:light-dark(#f5f8f3,#11221f)}
+main{max-width:980px;margin:auto;padding:3vw}
+header,footer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+h1{font-size:28px;letter-spacing:-1px;margin:0}
+.columns{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:22px;margin:28px 0}
+section{padding:20px;border-radius:16px;background:light-dark(white,#233e35)}
+label{font-size:17px;font-weight:650}
+p{margin:6px 0 14px}
+textarea{box-sizing:border-box;width:100%;height:34vh;min-height:145px;font:14px/1.6 monospace;padding:12px;border:1px solid #97ada4;border-radius:8px;resize:vertical;margin-bottom:12px}
+button,input::file-selector-button{border:0;border-radius:8px;padding:10px 15px;cursor:pointer;background:#e2eee5;color:var(--ink);font-weight:600}
+button:disabled{opacity:.5;cursor:default}
+footer{padding:20px 0}
+#save{background:var(--mint)}
+#status{flex:1 1 270px;overflow-wrap:anywhere}

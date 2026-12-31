@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>Fern • Manage domains</title>
+<link rel="stylesheet" href="options.css">
+<main>
+<header><img width="40" height="40" src="48.png" alt=""><h1>Manage domains</h1></header>
+<p>Enter one domain per line. Each includes its subdomains. International names are saved as Punycode.</p>
+<div class="columns">
+<section><label for="custom">Block requests to</label>
+<p>Applies even when built-in lists are off.</p>
+<textarea id="custom" spellcheck="false" placeholder="ads.example.com"></textarea>
+<button id="exportCustom">Export blocked domains</button></section>
+<section><label for="allowed">Pause Fern on</label>
+<p>These sites take priority over blocks.</p>
+<textarea id="allowed" spellcheck="false" placeholder="news.example.com"></textarea>
+<button id="exportAllowed">Export paused sites</button></section>
+</div>
+<label for="import">Import into blocked domains</label>
+<p>Choose plain domains, a hosts file or simple ||domain^ rules up to 5 MB. Exceptions and advanced syntax are skipped. Review changes before saving.</p>
+<input id="import" type="file" accept=".txt,.hosts,.list,text/plain">
+<footer><button id="save" disabled>Save changes</button><button id="reset">Revert edits</button><span id="status" role="status"></span></footer>
+</main><script src="lists.js"></script><script src="options.js"></script></html>
