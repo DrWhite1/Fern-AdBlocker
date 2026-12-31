@@ -1,0 +1,48 @@
+[
+  {
+    "id": 5000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "api-iam.eu.intercom.io",
+        "api-iam.intercom.io",
+        "assets.freshchat.com",
+        "beacon-v2.helpscout.net",
+        "cdn.livechat-static.com",
+        "client.crisp.chat",
+        "code.tidio.co",
+        "drift.com",
+        "driftcdn.com",
+        "ekr.zdassets.com",
+        "intercom-messenger.com",
+        "intercomassets.com",
+        "intercomcdn.com",
+        "js.driftt.com",
+        "js.hs-messages.com",
+        "js.usemessages.com",
+        "livechatinc.com",
+        "nexus-websocket-a.intercom.io",
+        "settings.crisp.chat",
+        "static.olark.com",
+        "static.zdassets.com",
+        "tawk.link",
+        "tawk.to",
+        "tidiochat.com",
+        "wchat.freshchat.com",
+        "widget.freshworks.com",
+        "widget.helpcrunch.com",
+        "widget.intercom.io",
+        "widget.olark.com",
+        "wss.crisp.chat",
+        "zopim.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

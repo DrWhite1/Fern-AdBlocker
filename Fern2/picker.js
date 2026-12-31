@@ -10,21 +10,29 @@ function renderHidden(selectors) {
   style.textContent = selectors.map(s=>s+'{display:none!important}').join('\n');
 }
 async function loadHidden() {
-  const enabled = await chrome.runtime.sendMessage('active');
+  const settings = await pageSettings;
+  if (!settings?.active) return;
   const saved = await chrome.storage.local.get(key);
-  renderHidden(enabled ? saved[key] || [] : []);
+  if (saved[key]?.length || renderHidden.style) renderHidden(saved[key] || []);
 }
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',()=>loadHidden().catch(()=>{}),{once:true});
-else loadHidden().catch(()=>{});
+loadHidden().catch(()=>{});
 function selectorFor(el) {
   const parts=[];
   while(el && el!==document.body) {
     const tag=CSS.escape(el.localName);
-    if(el.id && el.id.length<100 && document.querySelectorAll('#'+CSS.escape(el.id)).length===1) {
+    if(el.id && !/[0-9]{6,}/.test(el.id) && el.id.length<100 && document.querySelectorAll('#'+CSS.escape(el.id)).length===1) {
       parts.unshift(tag+'#'+CSS.escape(el.id));
       return parts.join(' > ');
     }
-    const names=Array.from(el.classList).filter(x=>x.length<64).slice(0,2);
+    const names=Array.from(el.classList).filter(x=>x.length<64 && !/[0-9]{6,}/.test(x));
+    const anchors=['data-testid','data-ad-slot','data-ad-unit'].flatMap(attr=>{
+      const value=el.getAttribute(attr);
+      return value && value.length<80 ? [tag+'['+attr+'="'+CSS.escape(value)+'"]'] : [];
+    });
+    for(const anchor of [...anchors,...names.slice(0,3).map(n=>tag+'.'+CSS.escape(n))]){
+      if(document.querySelectorAll(anchor).length===1) return [anchor,...parts].join(' > ');
+    }
+    names.splice(2);
     let part=tag+names.map(x=>'.'+CSS.escape(x)).join('');
     if(!el.parentElement) return '';
     if(el.parentElement.querySelectorAll(':scope > '+part).length>1)
@@ -80,6 +88,6 @@ function pick() {
   };
 }
 chrome.runtime.onMessage.addListener((msg,sender,reply)=>{
-  if(msg==='pick'){pick();reply(true)}
-  if(msg==='update'){loadHidden().catch(()=>{});reply(true)}
+  if(msg?.type==='pick'){pick();reply(true)}
+  if(msg?.type==='update'){loadHidden().catch(()=>{});reply(true)}
 });

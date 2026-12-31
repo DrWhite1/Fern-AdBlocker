@@ -2,20 +2,24 @@
 <html lang="en"><meta charset="utf-8"><title>Fern</title>
 <link rel="stylesheet" href="popup.css">
 <header><img src="32.png" alt="">Fern <small>AD BLOCKER</small></header>
-<section><strong id="host">Checking site…</strong>
+<section><strong id="host">Checking site…</strong><div id="count"></div>
 <button id="pause" disabled>Checking…</button></section>
 <div class="tools"><button id="pick" disabled>Pick element</button><button id="undo" disabled>Undo hide</button></div>
 <label>Block ads &amp; hide ad spaces<input type="checkbox" id="ads"></label>
 <label>Block trackers<input type="checkbox" id="tracking"></label>
-<details><summary>Manage domains</summary>
-<p>One domain per line, including its subdomains. Exceptions take priority.</p>
-<label for="custom">Block requests to</label>
-<input id="import" type="file" accept=".txt,.hosts,.list,text/plain" aria-label="Import local domain list"><p id="report">Import plain domains, hosts files or simple ||domain^ rules.</p>
-<textarea id="custom" placeholder="ads.example.com" spellcheck="false"></textarea>
-<label for="allowed">Pause Fern on</label>
-<textarea id="allowed" spellcheck="false"></textarea>
-<button id="save">Save domains</button>
+<label class="strict">Strict mode<input type="checkbox" id="strict" aria-describedby="warning"></label>
+<div id="warning">Adds 7 filters. May disrupt sign-in, chat or consent controls. Blocking a prompt does not reject cookies.</div>
+<details><summary id="summary">Choose filters</summary>
+<label>Consent tools<input type="checkbox" id="consent"></label>
+<label>A/B tests &amp; personalization<input type="checkbox" id="experiments"></label>
+<label>Email tracking<input type="checkbox" id="email"></label>
+<label>Live chat<input type="checkbox" id="chat"></label>
+<label>Social widgets &amp; APIs<input type="checkbox" id="social"></label>
+<label>Device telemetry<input type="checkbox" id="telemetry"></label>
+<label>Affiliate networks<input type="checkbox" id="affiliate"></label>
 </details>
+<button id="manage">Manage domains &amp; export</button>
+<button hidden id="reload">Reload this tab now</button>
 <footer><button id="check">Test rules</button><span>Local only</span></footer>
 <div role="status" id="status"></div>
-<script src="popup.js"></script></html>
+<script src="lists.js"></script><script src="popup.js"></script></html>

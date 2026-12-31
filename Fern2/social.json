@@ -1,0 +1,58 @@
+[
+  {
+    "id": 6000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "addthis.com",
+        "addthisedge.com",
+        "ads-api.twitter.com",
+        "ads-sg.tiktok.com",
+        "alb.reddit.com",
+        "an.facebook.com",
+        "analytics-sg.tiktok.com",
+        "analytics.snapchat.com",
+        "assets.pinterest.com",
+        "business-api.tiktok.com",
+        "connect.facebook.net",
+        "counter.yadro.ru",
+        "dc.ads.linkedin.com",
+        "embeds.tiktok.com",
+        "events.redditmedia.com",
+        "graph.facebook.com",
+        "linkedin.oribi.io",
+        "log.byteoversea.com",
+        "log.pinterest.com",
+        "pixel.facebook.com",
+        "pixel.reddit.com",
+        "pixel.tiktok.com",
+        "platform.instagram.com",
+        "platform.linkedin.com",
+        "platform.twitter.com",
+        "platform.x.com",
+        "po.st",
+        "sdk.snapkit.com",
+        "shareaholic.com",
+        "sharethis.com",
+        "sharethiscdn.com",
+        "social9.com",
+        "static.addtoany.com",
+        "static.ads-twitter.com",
+        "sumo.com",
+        "syndication.twitter.com",
+        "tr6.snapchat.com",
+        "urls.api.twitter.com",
+        "vk-analytics.com",
+        "widgets.linkedin.com",
+        "widgets.pinterest.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

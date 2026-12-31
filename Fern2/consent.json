@@ -1,0 +1,49 @@
+[
+  {
+    "id": 2000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "cmp.inmobi.com",
+        "cmp.quantcast.com",
+        "consensu.org",
+        "consentframework.com",
+        "consentmanager.de",
+        "consentmanager.net",
+        "cookie-script.com",
+        "cookiebot.com",
+        "cookiebot.eu",
+        "cookieconsent.com",
+        "cookiefirst.com",
+        "cookiehub.com",
+        "cookiehub.eu",
+        "cookieinformation.com",
+        "cookielaw.org",
+        "cookiepro.com",
+        "cookieyes.com",
+        "didomi.io",
+        "fundingchoicesmessages.google.com",
+        "iubenda.com",
+        "onetrust.com",
+        "optanon.blob.core.windows.net",
+        "osano.com",
+        "privacy-center.org",
+        "privacy-mgmt.com",
+        "secureprivacy.ai",
+        "sourcepoint.com",
+        "termly.io",
+        "trustarc.com",
+        "truste.com",
+        "usercentrics.com",
+        "usercentrics.eu"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

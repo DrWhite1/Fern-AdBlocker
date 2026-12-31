@@ -1,32 +1,20 @@
 const $ = id=>document.getElementById(id);
 const dnr = chrome.declarativeNetRequest;
-let host='', tabId, exceptions=[], dirty=false;
-function domains(value){
-  const result=new Set();
-  for(const entry of value.trim().split(/\s+/).filter(Boolean)){
-    const d=entry.toLowerCase();
-    if(d.length>253 || !d.includes('.') || d.split('.').some(s=>!/^([a-z0-9]|[a-z0-9][a-z0-9-]{0,61}[a-z0-9])$/.test(s)))
-      throw Error('Enter plain domains only. Check '+entry.slice(0,40));
-    result.add(d);
-  }
-  return [...result].sort();
-}
-function rule(id,list){
-  return {id,priority:id===1?100:2,action:{type:id===1?'allowAllRequests':'block'},
-    condition:{requestDomains:list,...(id===1?{resourceTypes:['main_frame']}:{excludedResourceTypes:['main_frame']})}};
-}
+const extras=['consent','experiments','email','chat','social','telemetry','affiliate'];
+const categories=['ads','tracking',...extras];
+let host='', tabId, exceptions=[];
 function pauseDomain(){
   return exceptions.filter(d=>host===d || host.endsWith('.'+d)).sort((a,b)=>a.length-b.length)[0];
 }
 async function refresh(){
-  const [sets,rules]=await Promise.all([dnr.getEnabledRulesets(),dnr.getDynamicRules()]);
-  for(const id of ['ads','tracking']) $(id).checked=sets.includes(id);
+  const [sets,rules]=await Promise.all([dnr.getEnabledRulesets(),dnr.getDynamicRules({ruleIds:[1]})]);
+  for(const id of categories) $(id).checked=sets.includes(id);
+  const count=extras.filter(id=>sets.includes(id)).length;
+  $('strict').checked=count===extras.length;
+  $('strict').indeterminate=count>0 && count<extras.length;
+  $('summary').textContent='Choose filters · '+count+' of '+extras.length+' enabled';
   const list=id=>rules.find(r=>r.id===id)?.condition.requestDomains||[];
   exceptions=list(1);
-  if(!dirty){
-    $('allowed').value=exceptions.join('\n');
-    $('custom').value=list(2).join('\n');
-  }
   const saved=host ? (await chrome.storage.local.get('hidden:'+host))['hidden:'+host] || [] : [];
   $('pick').disabled=!host || !!pauseDomain();
   $('undo').disabled=!saved.length;
@@ -47,40 +35,44 @@ async function run(fn){
 }
 run(async()=>{
   const [tab]=await chrome.tabs.query({active:true,currentWindow:true});
-  if(/^https?:\/\//.test(tab?.url)){host=new URL(tab.url).hostname;tabId=tab.id}
+  if(/^https?:\/\//.test(tab?.url)){host=new URL(tab.url).hostname;tabId=tab.id;
+    try {
+      const {rulesMatchedInfo}=await dnr.getMatchedRules({tabId,minTimeStamp:Date.now()-300000});
+      const hits=rulesMatchedInfo.filter(m=>m.rule.ruleId!==1).length;
+      $('count').textContent=hits+' block matches on this tab · last 5 min';
+    }catch{ $('count').textContent='See toolbar badge for activity'; }
+  }
 });
-for(const id of ['ads','tracking']){
+for(const id of [...categories,'strict']){
   $(id).onchange=()=>run(async()=>{
-    await dnr.updateEnabledRulesets({[$(id).checked?'enableRulesetIds':'disableRulesetIds']:[id]});
+    const ids=id==='strict'?extras:[id];
+    await dnr.updateEnabledRulesets({[$(id).checked?'enableRulesetIds':'disableRulesetIds']:ids});
     $('status').textContent='Saved. Reload open pages to apply.';
   });
 }
-for(const id of ['allowed','custom']) $(id).oninput=()=>{dirty=true};
-$('save').onclick=()=>run(async()=>{
-  const lists=[domains($('allowed').value),domains($('custom').value)];
-  await dnr.updateDynamicRules({removeRuleIds:[1,2],addRules:lists.flatMap((l,i)=>l.length?[rule(i+1,l)]:[])});
-  dirty=false;
-  $('status').textContent='Saved. Reload open pages to apply.';
-});
 $('pause').onclick=()=>run(async()=>{
-  if(dirty) throw Error('Save your domain edits first.');
   const parent=pauseDomain();
   const next=parent?exceptions.filter(d=>host!==d && !host.endsWith('.'+d)):domains([...exceptions,host].join('\n'));
   await dnr.updateDynamicRules({removeRuleIds:[1],addRules:next.length?[rule(1,next)]:[]});
-  await chrome.tabs.reload(tabId);
+  $('reload').hidden=false;
+  $('status').textContent='Saved. Reload now or later to apply. Reloading may discard unsaved work.';
 });
 $('check').onclick=()=>run(async()=>{
+  if(!dnr.testMatchOutcome) throw Error('Rule checks require an unpacked installation in a supported browser.');
   const results=[];
-  for(const [id,domain] of [['ads','doubleclick.net'],['tracking','google-analytics.com'],['control','static.example.org']]){
+  const probes=[['ads','doubleclick.net'],['tracking','google-analytics.com'],['control','static.example.org'],
+    ['consent','cdn.cookielaw.org'],['experiments','cdn.optimizely.com'],['email','mailtrack.io'],
+    ['chat','widget.intercom.io'],['social','connect.facebook.net'],['telemetry','vortex.data.microsoft.com'],
+    ['affiliate','www.awin1.com']];
+  for(const [id,domain] of probes){
     const {matchedRules}=await dnr.testMatchOutcome({url:'https://'+domain+'/sample.js',initiator:'https://news.example.com',type:'script'});
     results.push(id+' '+(matchedRules.length?'blocked':'allowed'));
   }
   $('status').textContent='Simulated requests • '+results.join(' · ');
 });
 $('pick').onclick=()=>run(async()=>{
-  if(dirty) throw Error('Save your domain edits first.');
   try {
-    await chrome.tabs.sendMessage(tabId,'pick',{frameId:0});
+    await chrome.tabs.sendMessage(tabId,{type:'pick'},{frameId:0});
     window.close();
   } catch {throw Error('Reload the page and try again. Some browser pages restrict extensions.')}
 });
@@ -90,29 +82,14 @@ $('undo').onclick=()=>run(async()=>{
   list.pop();
   if(list.length) await chrome.storage.local.set({[key]:list});
   else await chrome.storage.local.remove(key);
-  try{await chrome.tabs.sendMessage(tabId,'update',{frameId:0})}
+  try{await chrome.tabs.sendMessage(tabId,{type:'update'},{frameId:0})}
   catch{$('status').textContent='Reload the page to see the change.'}
 });
-function parseList(text,existing){
-  const all=new Set(domains(existing));
-  const initial=all.size;
-  let skipped=0;
-  for(let row of text.split(/\r?\n/)){
-    row=row.trim();
-    if(!row || /^[!#\[]/.test(row)) continue;
-    const value=row.replace(/\s+#.*$/,'').replace(/^(?:0\.0\.0\.0|127\.0\.0\.1|::1?)\s+/,'').replace(/^\|\|([\w.-]+)\^$/,'$1');
-    if(!/^[a-z0-9.-]+$/i.test(value) || !/[a-z]/i.test(value)){skipped++;continue}
-    try{all.add(domains(value)[0])}catch{skipped++}
-  }
-  return {value:[...all].sort().join('\n'),added:all.size-initial,skipped};
-}
-$('import').onchange=()=>run(async()=>{
-  const file=$('import').files[0];
-  if(!file) return;
-  $('import').value='';
-  if(file.size>5000000) throw Error('Choose a text file under 5 MB.');
-  const result=parseList(await file.text(),$('custom').value);
-  $('custom').value=result.value;
-  dirty=true;
-  $('report').textContent=result.added+' added, '+result.skipped+' unsupported lines skipped. Review and save to apply.';
+
+$('manage').onclick=()=>run(()=>chrome.runtime.openOptionsPage());
+$('reload').onclick=()=>run(async()=>{
+  const tab=await chrome.tabs.get(tabId);
+  if(!tab.url || new URL(tab.url).hostname!==host) throw Error('Site changed. Reopen Fern on the current page.');
+  await chrome.tabs.reload(tabId);
+  window.close();
 });
