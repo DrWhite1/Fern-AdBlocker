@@ -1,6 +1,6 @@
 # Fern Ad Blocker 2.3
 
-[**Download Fern 2.2 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.2-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
+[**Download Fern 2.3 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.3-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
 
 Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick individual elements to hide. It runs locally on Vivaldi, Chrome, Brave and Edge using Manifest V3. It requires no build step and makes no automatic filter downloads.
 
@@ -8,7 +8,7 @@ Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick
 
 ## Installation
 
-1. Download the [extension ZIP](downloads/Fern-2.2-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder. (Rebuild the ZIP from the current `Fern2` folder for the latest 2.3 changes.)
+1. Download the [extension ZIP](downloads/Fern-2.3-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder. (Rebuild the ZIP from the current `Fern2` folder for the latest 2.3 changes.)
 2. Open the extensions page for your browser and enable **Developer mode**.
 3. Click **Load unpacked** and select the folder where you can see `manifest.json`. Keep that folder in place.
 4. Refresh open tabs. Open Fern on a website and click **Test rules**. The simulated ad and tracker should be blocked and the control allowed.
