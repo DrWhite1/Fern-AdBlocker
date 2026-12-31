@@ -7,7 +7,11 @@ function pauseDomain(){
   return exceptions.filter(d=>host===d || host.endsWith('.'+d)).sort((a,b)=>a.length-b.length)[0];
 }
 async function refresh(){
-  const [sets,rules]=await Promise.all([dnr.getEnabledRulesets(),dnr.getDynamicRules({ruleIds:[1]})]);
+  const [sets,rules,store]=await Promise.all([
+    dnr.getEnabledRulesets(),
+    dnr.getDynamicRules({ruleIds:[1]}),
+    host ? chrome.storage.local.get('noCosmetic:'+host) : Promise.resolve({})
+  ]);
   for(const id of categories) $(id).checked=sets.includes(id);
   const count=extras.filter(id=>sets.includes(id)).length;
   $('strict').checked=count===extras.length;
@@ -16,6 +20,8 @@ async function refresh(){
   const list=id=>rules.find(r=>r.id===id)?.condition.requestDomains||[];
   exceptions=list(1);
   const saved=host ? (await chrome.storage.local.get('hidden:'+host))['hidden:'+host] || [] : [];
+  $('cosmetic').checked=host && !store['noCosmetic:'+host] && sets.includes('ads') && !pauseDomain();
+  $('cosmetic').disabled=!host || !!pauseDomain();
   $('pick').disabled=!host || !!pauseDomain();
   $('undo').disabled=!saved.length;
   $('undo').textContent=saved.length?'Undo hide ('+saved.length+')':'Undo hide';
@@ -40,6 +46,9 @@ run(async()=>{
       const {rulesMatchedInfo}=await dnr.getMatchedRules({tabId,minTimeStamp:Date.now()-300000});
       const hits=rulesMatchedInfo.filter(m=>m.rule.ruleId!==1).length;
       $('count').textContent=hits+' block matches on this tab · last 5 min';
+      const stats=await chrome.storage.local.get('stats');
+      const total=(stats.stats?.total||0)+hits;
+      await chrome.storage.local.set({stats:{total,updated:Date.now()}});
     }catch{ $('count').textContent='See toolbar badge for activity'; }
   }
 });
@@ -50,6 +59,13 @@ for(const id of [...categories,'strict']){
     $('status').textContent='Saved. Reload open pages to apply.';
   });
 }
+$('cosmetic').onchange=()=>run(async()=>{
+  if(!host) return;
+  if($('cosmetic').checked) await chrome.storage.local.remove('noCosmetic:'+host);
+  else await chrome.storage.local.set({'noCosmetic:'+host:true});
+  try{await chrome.tabs.sendMessage(tabId,{type:'update'},{frameId:0})}catch{}
+  $('status').textContent='Saved for this site. Reload to apply fully.';
+});
 $('pause').onclick=()=>run(async()=>{
   const parent=pauseDomain();
   const next=parent?exceptions.filter(d=>host!==d && !host.endsWith('.'+d)):domains([...exceptions,host].join('\n'));
@@ -85,7 +101,6 @@ $('undo').onclick=()=>run(async()=>{
   try{await chrome.tabs.sendMessage(tabId,{type:'update'},{frameId:0})}
   catch{$('status').textContent='Reload the page to see the change.'}
 });
-
 $('manage').onclick=()=>run(()=>chrome.runtime.openOptionsPage());
 $('reload').onclick=()=>run(async()=>{
   const tab=await chrome.tabs.get(tabId);
