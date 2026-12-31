@@ -32,8 +32,29 @@ const extension=path.resolve(__dirname,'../Fern2');
     assert.equal((await download).suggestedFilename(),'fern-custom.txt');
     await page.screenshot({path:'screens/options.png',fullPage:true});
     await page.goto(base+'popup.html');
+    const samples={consent:'cdn.cookielaw.org',experiments:'cdn.optimizely.com',
+      email:'mailtrack.io',chat:'widget.intercom.io',social:'connect.facebook.net',
+      telemetry:'vortex.data.microsoft.com',affiliate:'www.awin1.com'};
+    for(const domain of Object.values(samples)) assert.deepEqual(await test(domain),[]);
+    await page.locator('#strict').check();
+    await page.getByText(/7 of 7 enabled/).waitFor();
+    for(const [id,domain] of Object.entries(samples)) assert.deepEqual(await test(domain),[id]);
+    assert.deepEqual(await test('notcookielaw.org'),[]);
+    const check=details=>worker.evaluate(async d=>(await chrome.declarativeNetRequest.testMatchOutcome(d)).matchedRules,details);
+    const probe={url:'https://cdn.cookielaw.org/test',initiator:'https://news.example.com',type:'xmlhttprequest'};
+    assert.equal((await check(probe)).length,1);
+    assert.deepEqual(await check({...probe,initiator:'https://www.cookielaw.org'}),[]);
+    assert.deepEqual(await check({...probe,type:'main_frame'}),[]);
+    await page.locator('summary').click();
+    await page.locator('#chat').uncheck();
+    await page.getByText(/6 of 7 enabled/).waitFor();
+    assert.deepEqual(await test(samples.chat),[]);
+    assert.deepEqual(await test(samples.telemetry),['telemetry']);
+    await page.locator('summary').click();
+    await page.locator('#strict').check();
+    await page.getByText(/7 of 7 enabled/).waitFor();
     await page.locator('#check').click();
-    await page.getByText(/ads blocked.*tracking blocked.*control allowed/).waitFor();
+    await page.getByText(/ads blocked.*tracking blocked.*control allowed.*affiliate blocked/).waitFor();
     await page.locator('body').screenshot({path:'screens/popup.png'});
     await page.route('https://news.example.com/**',r=>r.fulfill({
       contentType:'text/html',body:'<div class="ad-slot">Ad</div><main>Story</main>'}));

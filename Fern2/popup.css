@@ -29,3 +29,9 @@ button:disabled{opacity:.52}
 #count{font-size:12px;margin-top:5px;color:#dcf7de}
 #manage{background:#e2eee5}
 #reload{background:#ffe5a0}
+body>.strict{border-bottom:0;padding-bottom:2px}
+#warning{font-size:12px;line-height:1.35;opacity:.87}
+summary{font-size:13px;font-weight:650}
+details label{font-size:13px;padding:4px 0 4px 8px}
+details{border-bottom:1px solid #97ada4;padding-bottom:4px}
+#status{position:static}

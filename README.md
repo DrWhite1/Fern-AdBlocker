@@ -1,6 +1,6 @@
 # Fern Ad Blocker
 
-Fern 2.1 filters browser requests and hides ad spaces on desktop Vivaldi, Google Chrome, Brave and Microsoft Edge. It uses Manifest V3 and runs locally. No build step, telemetry or automatic list downloads.
+Fern 2.2 filters browser requests and hides ad spaces on desktop Vivaldi, Google Chrome, Brave and Microsoft Edge. It uses Manifest V3 and runs locally. No build step, telemetry or automatic list downloads.
 
 <p>
   <img src="docs/popup.png" width="29%" alt="Fern popup showing the simulated rule test results">
@@ -23,7 +23,23 @@ Fern 2.1 filters browser requests and hides ad spaces on desktop Vivaldi, Google
 | Brave | `brave://extensions` | Shields can block ads before Fern sees them. |
 | Edge | `edge://extensions` | Tracking prevention can also affect the counts. |
 
-**Upgrading from 2.0** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check the two global switches and reload open pages when ready. Each browser profile has separate settings.
+**Upgrading from 2.0 or 2.1** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check the two global switches and reload open pages when ready. Each browser profile has separate settings.
+
+## Strict mode
+
+Enable **Strict mode** in the toolbar popup to turn on all seven optional third-party filters, or open **Choose filters** to customize them. The master checkbox changes only these extras. A dash means some are on. Reload open pages after changing settings. Check the switches again after updating Fern.
+
+| Optional filter | Possible side effect |
+|---|---|
+| Consent tools | Privacy controls can disappear. Blocking the script does not reject cookies or record a choice. |
+| A/B tests | Personalized pages or feature flags can fail. |
+| Email tracking | Embedded newsletter forms or images can disappear. |
+| Live chat | Support widgets may stop working. |
+| Social widgets | Social login and embeds may fail. |
+| Device telemetry | Embedded diagnostics can stop. This only filters browser requests. |
+| Affiliate networks | Shopping and referral widgets may stop working. |
+
+Direct navigation is excluded from these seven lists. Turn off individual filters as needed. **Test rules** simulates one request per category and a control locally. A public benchmark measures all active protection together, including browser, DNS and other extensions.
 
 ## Everyday use
 

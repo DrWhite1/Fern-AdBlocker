@@ -1,12 +1,18 @@
 const $ = id=>document.getElementById(id);
 const dnr = chrome.declarativeNetRequest;
+const extras=['consent','experiments','email','chat','social','telemetry','affiliate'];
+const categories=['ads','tracking',...extras];
 let host='', tabId, exceptions=[];
 function pauseDomain(){
   return exceptions.filter(d=>host===d || host.endsWith('.'+d)).sort((a,b)=>a.length-b.length)[0];
 }
 async function refresh(){
   const [sets,rules]=await Promise.all([dnr.getEnabledRulesets(),dnr.getDynamicRules({ruleIds:[1]})]);
-  for(const id of ['ads','tracking']) $(id).checked=sets.includes(id);
+  for(const id of categories) $(id).checked=sets.includes(id);
+  const count=extras.filter(id=>sets.includes(id)).length;
+  $('strict').checked=count===extras.length;
+  $('strict').indeterminate=count>0 && count<extras.length;
+  $('summary').textContent='Choose filters · '+count+' of '+extras.length+' enabled';
   const list=id=>rules.find(r=>r.id===id)?.condition.requestDomains||[];
   exceptions=list(1);
   const saved=host ? (await chrome.storage.local.get('hidden:'+host))['hidden:'+host] || [] : [];
@@ -37,9 +43,10 @@ run(async()=>{
     }catch{ $('count').textContent='See toolbar badge for activity'; }
   }
 });
-for(const id of ['ads','tracking']){
+for(const id of [...categories,'strict']){
   $(id).onchange=()=>run(async()=>{
-    await dnr.updateEnabledRulesets({[$(id).checked?'enableRulesetIds':'disableRulesetIds']:[id]});
+    const ids=id==='strict'?extras:[id];
+    await dnr.updateEnabledRulesets({[$(id).checked?'enableRulesetIds':'disableRulesetIds']:ids});
     $('status').textContent='Saved. Reload open pages to apply.';
   });
 }
@@ -53,7 +60,11 @@ $('pause').onclick=()=>run(async()=>{
 $('check').onclick=()=>run(async()=>{
   if(!dnr.testMatchOutcome) throw Error('Rule checks require an unpacked installation in a supported browser.');
   const results=[];
-  for(const [id,domain] of [['ads','doubleclick.net'],['tracking','google-analytics.com'],['control','static.example.org']]){
+  const probes=[['ads','doubleclick.net'],['tracking','google-analytics.com'],['control','static.example.org'],
+    ['consent','cdn.cookielaw.org'],['experiments','cdn.optimizely.com'],['email','mailtrack.io'],
+    ['chat','widget.intercom.io'],['social','connect.facebook.net'],['telemetry','vortex.data.microsoft.com'],
+    ['affiliate','www.awin1.com']];
+  for(const [id,domain] of probes){
     const {matchedRules}=await dnr.testMatchOutcome({url:'https://'+domain+'/sample.js',initiator:'https://news.example.com',type:'script'});
     results.push(id+' '+(matchedRules.length?'blocked':'allowed'));
   }

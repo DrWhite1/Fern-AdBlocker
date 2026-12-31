@@ -7,6 +7,17 @@
 <div class="tools"><button id="pick" disabled>Pick element</button><button id="undo" disabled>Undo hide</button></div>
 <label>Block ads &amp; hide ad spaces<input type="checkbox" id="ads"></label>
 <label>Block trackers<input type="checkbox" id="tracking"></label>
+<label class="strict">Strict mode<input type="checkbox" id="strict" aria-describedby="warning"></label>
+<div id="warning">Adds 7 filters. May disrupt sign-in, chat or consent controls. Blocking a prompt does not reject cookies.</div>
+<details><summary id="summary">Choose filters</summary>
+<label>Consent tools<input type="checkbox" id="consent"></label>
+<label>A/B tests &amp; personalization<input type="checkbox" id="experiments"></label>
+<label>Email tracking<input type="checkbox" id="email"></label>
+<label>Live chat<input type="checkbox" id="chat"></label>
+<label>Social widgets &amp; APIs<input type="checkbox" id="social"></label>
+<label>Device telemetry<input type="checkbox" id="telemetry"></label>
+<label>Affiliate networks<input type="checkbox" id="affiliate"></label>
+</details>
 <button id="manage">Manage domains &amp; export</button>
 <button hidden id="reload">Reload this tab now</button>
 <footer><button id="check">Test rules</button><span>Local only</span></footer>

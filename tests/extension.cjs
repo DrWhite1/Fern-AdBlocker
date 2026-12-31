@@ -4,8 +4,8 @@ Object.values(m.icons).forEach(f=>assert(fs.existsSync(f)));
 Object.assign(global,require(process.cwd()+'/lists.js'));
 const ids=new Set([1,2]);
 const sets=new Set(),rules=[],elements={};
-for(const {id,path} of m.declarative_net_request.rule_resources){
- sets.add(id);
+for(const {id,path,enabled} of m.declarative_net_request.rule_resources){
+ if(enabled) sets.add(id);
  const rs=JSON.parse(fs.readFileSync(path));
  assert.equal(new Set(rs.map(r=>r.id)).size,rs.length);
  for(const row of rs){assert(!ids.has(row.id));ids.add(row.id)}
@@ -18,7 +18,10 @@ global.document={body:{},getElementById:id=>elements[id]};
 let listener,reloads=0;
 const local={};global.chrome={storage:{local:{get:async()=>local,set:async obj=>Object.assign(local,obj),remove:async k=>delete local[k]}},runtime:{onInstalled:{addListener(){}},onMessage:{addListener(fn){listener=fn}}},tabs:{get:async()=>({url:'https://news.example.com'}),query:async()=>[{id:7,url:'https://news.example.com'}],reload:async id=>{assert.equal(id,7);reloads++}},declarativeNetRequest:{
 getMatchedRules:async()=>({rulesMatchedInfo:[1,100,1000,2].map(ruleId=>({rule:{ruleId}}))}),getEnabledRulesets:async()=>[...sets],getDynamicRules:async()=>rules,
-updateEnabledRulesets:async opt=>opt.disableRulesetIds.forEach(id=>sets.delete(id)),
+updateEnabledRulesets:async opt=>{
+  opt.disableRulesetIds?.forEach(id=>sets.delete(id));
+  opt.enableRulesetIds?.forEach(id=>sets.add(id));
+},
 updateDynamicRules:async({removeRuleIds,addRules})=>rules.splice(0,rules.length,...rules.filter(r=>!removeRuleIds.includes(r.id)),...addRules)
 }};
 require(process.cwd()+'/worker.js');
@@ -28,6 +31,17 @@ setImmediate(async()=>{
  const {pause,allowed,custom,save,ads,status}=elements;
  assert.match(elements.count.textContent,/^3 block matches/);
  assert.equal(await hide('news.example.com'),true);
+ assert.deepEqual([...sets],['ads','tracking']);
+ elements.strict.checked=true;
+ await elements.strict.onchange();
+ assert.equal(sets.size,9);
+ elements.chat.checked=false;
+ await elements.chat.onchange();
+ assert.equal(elements.strict.indeterminate,true);
+ assert.equal(sets.has('chat'),false);
+ elements.strict.checked=false;
+ await elements.strict.onchange();
+ assert.deepEqual([...sets],['ads','tracking']);
  await pause.onclick();
  assert.equal(reloads,0);
  assert.equal(elements.reload.hidden,false);

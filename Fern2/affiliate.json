@@ -1,0 +1,48 @@
+[
+  {
+    "id": 8000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "adcell.com",
+        "admitad.com",
+        "adtraction.com",
+        "affiliatewindow.com",
+        "anrdoezrs.net",
+        "awin.com",
+        "awin1.com",
+        "cj.com",
+        "clickbank.net",
+        "dpbolvw.net",
+        "dwin1.com",
+        "emjcd.com",
+        "flexoffers.com",
+        "impactradius-event.com",
+        "impactradius.com",
+        "jdoqocy.com",
+        "kqzyfj.com",
+        "linksynergy.com",
+        "partnerize.com",
+        "partnerstack.com",
+        "pepperjamnetwork.com",
+        "prf.hn",
+        "shareasale-analytics.com",
+        "shareasale.com",
+        "sjv.io",
+        "skimresources.com",
+        "tkqlhce.com",
+        "tradedoubler.com",
+        "viglink.com",
+        "webgains.com",
+        "zanox.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

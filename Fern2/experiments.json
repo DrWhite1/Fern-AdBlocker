@@ -1,0 +1,49 @@
+[
+  {
+    "id": 3000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "abtasty.com",
+        "abtasty.net",
+        "api.lab.amplitude.com",
+        "api.optimizely.com",
+        "api.statsig.com",
+        "api.statsigcdn.com",
+        "app.launchdarkly.com",
+        "app.vwo.com",
+        "cdn-3.convertexperiments.com",
+        "cdn.abtesting.ai",
+        "cdn.amplitudeexperiments.com",
+        "cdn.convert.com",
+        "cdn.evgnet.com",
+        "cdn.featureflags.io",
+        "cdn.growthbook.io",
+        "cdn.optimizely.com",
+        "cdn.split.io",
+        "cdn.statsig.com",
+        "cdn.vwo.com",
+        "clientstream.launchdarkly.com",
+        "dev.vwo.com",
+        "dynamicyield.com",
+        "events.launchdarkly.com",
+        "events.optimizely.com",
+        "events.split.io",
+        "googleoptimize.com",
+        "kameleoon.com",
+        "kameleoon.eu",
+        "optimizely-edge.com",
+        "optimizelydata.com",
+        "sdk.split.io",
+        "visualwebsiteoptimizer.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]

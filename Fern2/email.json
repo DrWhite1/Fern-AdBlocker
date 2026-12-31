@@ -1,0 +1,47 @@
+[
+  {
+    "id": 4000,
+    "priority": 1,
+    "action": {
+      "type": "block"
+    },
+    "condition": {
+      "requestDomains": [
+        "activehosted.com",
+        "click.mailgun.org",
+        "emltrk.com",
+        "getnotify.com",
+        "getsidekick.com",
+        "hs-analytics.net",
+        "hscollectedforms.net",
+        "js.hs-scripts.com",
+        "js.hsleadflows.net",
+        "klaviyo-onsite.com",
+        "klaviyo.com",
+        "klaviyomail.com",
+        "links.iterable.com",
+        "list-manage.com",
+        "mailtrack.io",
+        "mandrillapp.com",
+        "open.convertkit-mail.com",
+        "open.mkt10008.com",
+        "opens.mailerlite.com",
+        "pixel.app.returnpath.net",
+        "r.mailjet.com",
+        "sendgrid.net",
+        "sidekickopen.com",
+        "t.hubspotemail.net",
+        "track.customer.io",
+        "track.hubspotemail.net",
+        "track.mailerlite.com",
+        "track.mailjet.com",
+        "trackcmp.net",
+        "yesware.com"
+      ],
+      "domainType": "thirdParty",
+      "excludedResourceTypes": [
+        "main_frame"
+      ]
+    }
+  }
+]
