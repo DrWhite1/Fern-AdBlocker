@@ -1,20 +1,19 @@
-# Fern Ad Blocker
+# Fern Ad Blocker 2.2
 
-Fern 2.2 filters browser requests and hides ad spaces on desktop Vivaldi, Google Chrome, Brave and Microsoft Edge. It uses Manifest V3 and runs locally. No build step, telemetry or automatic list downloads.
+[**Download Fern 2.2 for desktop**](https://github.com/DrWhite1/Fern-AdBlocker/raw/refs/heads/main/downloads/Fern-2.2-unpacked.zip) · [Installation](#installation) · [Strict mode](#strict-mode) · [Test results](#test-results) · [MIT license](LICENSE)
 
-<p>
-  <img src="docs/popup.png" width="29%" alt="Fern popup showing the simulated rule test results">
-  <img src="docs/options.png" width="69%" alt="Domain editor showing sample blocked and paused domains">
-</p>
+Fern blocks ad and tracking requests, hides leftover ad spaces and lets you pick individual elements to hide. It runs locally on Vivaldi, Chrome, Brave and Edge using Manifest V3. It requires no build step and makes no automatic filter downloads.
 
-*Chromium screenshots from the test run. The popup was opened as a standalone page, so its site controls are disabled.*
+**On by default** — 311 ad domain entries and 123 tracker entries, plus URL patterns and cosmetic filters. **Strict mode** adds 291 entries across seven optional categories.
 
-## Install or upgrade
+## Installation
 
-1. Download the repository ZIP from **Code** and extract it to a permanent folder, or clone the repository.
-2. Open the extensions page below and enable **Developer mode**.
-3. Choose **Load unpacked** and select [Fern2](Fern2), the folder containing manifest.json. Refresh existing tabs.
-4. Open Fern on an ordinary web page and select **Test rules**. With default settings the simulated ad and tracker should be blocked and the control allowed.
+1. Download the [extension ZIP](downloads/Fern-2.2-unpacked.zip) using the link above or **Download raw file** on GitHub. Extract it to a permanent folder.
+2. Open the extensions page for your browser and enable **Developer mode**.
+3. Click **Load unpacked** and select the folder where you can see `manifest.json`. Keep that folder in place.
+4. Refresh open tabs. Open Fern on a website and click **Test rules**. The simulated ad and tracker should be blocked and the control allowed.
+
+> **Manifest file is missing or unreadable?** If you used **Code → Download ZIP**, open the extracted repository and select the [Fern2](Fern2) subfolder. The repository root contains the README, while the extension folder contains [manifest.json](Fern2/manifest.json).
 
 | Desktop browser | Address | Testing tip |
 |---|---|---|
@@ -23,7 +22,7 @@ Fern 2.2 filters browser requests and hides ad spaces on desktop Vivaldi, Google
 | Brave | `brave://extensions` | Shields can block ads before Fern sees them. |
 | Edge | `edge://extensions` | Tracking prevention can also affect the counts. |
 
-**Upgrading from 2.0 or 2.1** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check the two global switches and reload open pages when ready. Each browser profile has separate settings.
+**Upgrading from 2.0 or 2.1** — Copy the two domain lists as a backup. Replace the files inside your original extension folder, keeping the same path. Click **Reload** on Fern's extensions card. Check the ad, tracking and Strict mode switches and reload open pages when ready. Each browser profile has separate settings.
 
 ## Strict mode
 
@@ -41,6 +40,15 @@ Enable **Strict mode** in the toolbar popup to turn on all seven optional third-
 
 Direct navigation is excluded from these seven lists. Turn off individual filters as needed. **Test rules** simulates one request per category and a control locally. A public benchmark measures all active protection together, including browser, DNS and other extensions.
 
+## Extension preview
+
+<p>
+  <img src="docs/popup.png" width="24%" alt="Fern 2.2 with all seven optional filters enabled and rule test results">
+  <img src="docs/options.png" width="74%" alt="Editor for blocked domains and paused sites with import and export controls">
+</p>
+
+The Chromium test opened the popup as a standalone page, so the site controls appear disabled. It enabled Strict mode for this screenshot.
+
 ## Everyday use
 
 - **Pause on this site** saves a hostname exception including its subdomains. Reload when ready to apply it fully. Save any form work first. Resuming removes all exceptions covering the hostname, which may affect sibling sites under a parent exception.
@@ -49,6 +57,26 @@ Direct navigation is excluded from these seven lists. Turn off individual filter
 - **Import** merges up to 5 MB of text into blocked domains. Plain domains, common hosts entries and simple `||domain^` lines are supported. Advanced rules and exceptions are skipped, so avoid lists that depend on exceptions. Check the skipped count before saving. A failed save keeps the previous browser rules.
 - **Export** downloads each editor's current contents, including unsaved edits, as normalized plain text. Restore paused sites by pasting the saved text into **Pause Fern on**. These exports exclude element picks and switches.
 - **Activity** shows recent blocking rule matches for the current tab over five minutes when available. It excludes site exceptions and cosmetic hiding. It can span reloads. The badge uses the browser's own action count, so totals can differ.
+
+### Optional domain list
+
+[Fern-extra-domains.txt](lists/Fern-extra-domains.txt) contains 26 additional hosts. It is separate from Strict mode. Export your blocked domains as a backup, download the text file and open **Manage domains & export**. Import the file under **Import into blocked domains**, review the changes, click **Save changes** and reload affected tabs. Remove entries if a site stops working. Custom blocks remain active when you switch off Strict mode.
+
+## Test results
+
+Two [Super Adblock Test](https://superadblocktest.com/) runs on 31 December 2026 used the same 482 host checks.
+
+| Result | Earlier run | Follow-up |
+|---|---:|---:|
+| Overall score | 74% | 85% |
+| Blocked | 356 | 408 |
+| Reachable | 126 | 74 |
+| Consent management | 3/15 | 15/15 |
+| A/B testing | 2/7 | 7/7 |
+| Device telemetry | 39/69 | 51/69 |
+| Video ads | 13/17 | 13/17 |
+
+The follow-up blocked 52 additional hosts. All previously blocked hosts stayed blocked. These scores reflect the complete browser and network setup. The reports cannot isolate Fern’s contribution or confirm which optional settings were active. The 26 hosts in the optional text file remained reachable in the follow-up.
 
 ## Coverage and limitations
 
@@ -67,7 +95,7 @@ node scripts/build-list.cjs ads reviewed-hosts.txt > candidate.json
 git diff --no-index Fern2/ads.json candidate.json
 ```
 
-The builder merges and deduplicates domains into the first rule, retains URL patterns and rejects lists containing exception lines. Review skipped lines, false positives and broad parent domains. After a successful review, replace Fern2/ads.json with the candidate. Use `tracking` and Fern2/tracking.json for analytics. Remove stale entries manually. Run tests and reload the extension to check browser limits. Dynamic IDs 1 and 2 hold exceptions and custom blocks. Ads start at 100 and tracking at 1000.
+The builder merges and deduplicates domains into the first rule, retains URL patterns and rejects lists containing exception lines. Review skipped lines, false positives and broad parent domains. After a successful review, replace Fern2/ads.json with the candidate. Use `tracking` and Fern2/tracking.json for analytics. Remove stale entries manually. Run tests and reload the extension to check browser limits. Dynamic IDs 1 and 2 hold exceptions and custom blocks. Ads start at 100, tracking at 1000 and the optional filters at 2000 through 8000 in increments of 1000.
 
 ## Privacy and permissions
 
@@ -91,7 +119,7 @@ node tests/browser.cjs
 
 [GitHub Actions](.github/workflows/test.yml) runs both suites on pull requests and pushes to main. The browser test exercises Chromium's rule matcher, saves and exports domains, checks the popup and hides a fixture ad. Successful runs retain PNGs in the **fern-screens** artifact for seven days.
 
-Before release, check the toolbar in each target browser. Type into a form, pause Fern and verify the input survives until you choose to reload. Resume and reload. Pick a harmless element on a test page, revisit the page, then undo the selection. Check that domain exports round-trip and compare site behavior with other blockers accounted for.
+When preparing a new version, rebuild the installation ZIP from the contents of Fern2 and include LICENSE at the archive root. Verify that manifest.json is at the top level. Before release, check the toolbar in each target browser. Type into a form, pause Fern and verify the input survives until you choose to reload. Resume and reload. Pick a harmless element on a test page, revisit the page, then undo the selection. Check that domain exports round-trip and compare site behavior with other blockers accounted for.
 
 ## License
 
